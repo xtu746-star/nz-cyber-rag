@@ -1,0 +1,50 @@
+name: Evaluation
+
+# Run by hand from the Actions tab. It calls Azure OpenAI, so it needs three
+# repository secrets: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY, AZURE_OPENAI_DEPLOYMENT.
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: System prompt version
+        default: v2
+      top_k:
+        description: Sources to retrieve per question
+        default: "8"
+      min_pass_rate:
+        description: Fail if the overall pass rate is lower than this (0 to 1)
+        default: "0.85"
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LLM_PROVIDER: azure
+      AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+      AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+      AZURE_OPENAI_DEPLOYMENT: ${{ secrets.AZURE_OPENAI_DEPLOYMENT }}
+      PROMPT: ${{ inputs.prompt }}
+      TOP_K_INPUT: ${{ inputs.top_k }}
+      MIN_PASS_RATE: ${{ inputs.min_pass_rate }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Build the search index from the NCSC guidance
+        run: python -m src.ingest
+      - name: Run the 50-question evaluation
+        run: python -m src.evaluate --prompt "$PROMPT" --k "$TOP_K_INPUT" --min-pass-rate "$MIN_PASS_RATE"
+      - name: Save the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evaluation-report
+          path: reports/

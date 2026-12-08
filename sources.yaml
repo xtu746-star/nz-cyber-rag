@@ -1,0 +1,60 @@
+# Public guidance from New Zealand's National Cyber Security Centre (NCSC).
+# Crown copyright, licensed for re-use under Creative Commons Attribution 4.0 (CC BY 4.0).
+# Licence: https://www.ncsc.govt.nz/legal-privacy-and-copyright/
+# Every URL below was checked on 8 December 2026 (HTTP 200).
+# Add more pages from https://www.ncsc.govt.nz/protect-your-organisation/ and run: python -m src.ingest
+sources:
+  - title: NCSC Cyber Security Framework 2025
+    url: https://www.ncsc.govt.nz/assets/guidance/Documents/ncsc-cyber-security-framework-2025.pdf
+  - title: "Minimum Cyber Security Standards"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/minimum-cyber-security-standards/
+  - title: "Multi-factor Authentication (MFA)"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/multi-factor-authentication/
+  - title: "Multi-factor authentication and verification"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/multi-factor-authentication-and-verification/
+  - title: "Patching"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/patching/
+  - title: "Patching (minimum standards)"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/patching-minimum-standards/
+  - title: "Principle of least privilege"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/principle-of-least-privilege/
+  - title: "Least Privilege (minimum standards)"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/least-privilege/
+  - title: "Implement and test backups"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/implement-and-test-backups/
+  - title: "Data Recovery"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/data-recovery/
+  - title: "Protect your organisation against ransomware"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/protect-your-organisation-against-ransomware/
+  - title: "Centralised logging"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/centralised-logging/
+  - title: "Detect Unusual Behaviour"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/detect-unusual-behaviour/
+  - title: "Response Planning"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/response-planning/
+  - title: "Cyber security governance"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/charting-your-course-cyber-security-governance/
+  - title: "Password managers"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/password-managers/
+  - title: "Application control"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/application-control/
+  - title: "Network separation and segmentation"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/network-separation-and-segmentation/
+  - title: "Security Awareness"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/security-awareness/
+  - title: "Build security awareness in your organisation"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/build-security-awareness-in-your-organisation/
+  - title: "Secure Configuration of Software"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/secure-configuration-of-software/
+  - title: "Risk Management"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/risk-management/
+  - title: "Assets and their Importance"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/assets-and-their-importance/
+  - title: "Defending against AI-assisted cyber attacks"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/defending-against-ai-assisted-cyber-attacks/
+  - title: "Businesses and organisations need to plan now for AI disruption"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/businesses-need-to-plan-now-for-ai-disruption/
+  - title: "Keeping personal information safe: a guide for organisations and their suppliers"
+    url: https://www.ncsc.govt.nz/protect-your-organisation/keeping-personal-information-safe-a-guide-for-organisations-and-their-suppliers/
+  - title: "New Zealand Information Security Manual (NZISM) overview"
+    url: https://www.ncsc.govt.nz/what-we-do/regulations-and-standards/nzism/

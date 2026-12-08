@@ -1,0 +1,6 @@
+# Streamlit settings for this project.
+# Streamlit reads this file when you run "streamlit run app.py" from this folder.
+
+[browser]
+# Don't send usage statistics to Streamlit.
+gatherUsageStats = false

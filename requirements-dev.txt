@@ -1,0 +1,4 @@
+# Extra packages for development and CI: tests and lint
+-r requirements.txt
+pytest>=8.0
+ruff>=0.6
