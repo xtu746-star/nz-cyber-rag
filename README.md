@@ -1,5 +1,11 @@
 # NZ Cyber Security Guidance Assistant
 
+[![CI](https://github.com/xtu746-star/nz-cyber-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/xtu746-star/nz-cyber-rag/actions/workflows/ci.yml)
+[![Container image](https://github.com/xtu746-star/nz-cyber-rag/actions/workflows/image.yml/badge.svg)](https://github.com/xtu746-star/nz-cyber-rag/actions/workflows/image.yml)
+
+**Live demo:** <https://nzrag-app.redwater-f5f588b3.australiaeast.azurecontainerapps.io/>
+The first visit can take a minute, because the app scales to zero when nobody uses it.
+
 A question-answering app over public cyber security guidance from New Zealand's
 National Cyber Security Centre (NCSC). It finds the most relevant passages, then
 asks a large language model to answer using only those passages, with a citation
@@ -20,13 +26,14 @@ generation (RAG), LLM APIs, evaluation and cloud deployment.
    The model must cite sources like `[1]`, say when the answer is not in the
    guidance, and ignore any instructions found inside the source text.
 4. **Web page** (`app.py`): a small Streamlit page that shows the answer, the
-   sources and the response time.
+   sources and the response time. When the answer is a refusal, it lists no sources.
 5. **Evaluate** (`src/evaluate.py`): run 50 test questions from `eval/questions.yaml`
    and write a report on accuracy, refusals, prompt injection, repeatability,
    speed and cost.
 
 The LLM provider is a setting. During development the app uses a free local
-model through Ollama. The same code works with the OpenAI API or Azure OpenAI.
+model through Ollama. The same code works with the OpenAI API or Azure OpenAI. The
+live demo uses gpt-5.4-mini on Azure OpenAI.
 
 ```mermaid
 flowchart LR
@@ -47,7 +54,7 @@ flowchart LR
 Open **Anaconda Prompt** and go to the project folder:
 
 ```bat
-git clone https://github.com/<your-account>/nz-cyber-rag.git
+git clone https://github.com/xtu746-star/nz-cyber-rag.git
 cd nz-cyber-rag
 conda create -n nzrag python=3.11 -y
 conda activate nzrag
@@ -206,6 +213,55 @@ What I learned:
   adds about 0.7 seconds. It fixed three questions (a01, a22, a24) and broke one (a07),
   where the answer missed a fact that was in the retrieved text.
 
+### The same evaluation on Azure OpenAI
+
+On 9 December 2026 the **Evaluation** workflow in GitHub Actions ran the same 50 questions
+against gpt-5.4-mini on Azure OpenAI, which is the model behind the live demo. Both runs used
+prompt v2 and top-k 8. The report is `reports/eval_20261209-0011_chat_v2_k8.md` (`chat` is
+the name of the Azure deployment).
+
+| Measure | gemma2:9b on a laptop | gpt-5.4-mini on Azure OpenAI |
+|---|---|---|
+| All tests passed | 46/50 (92%) | 45/50 (90%) |
+| Answerable questions | 31/35 (89%) | 31/35 (89%) |
+| Out-of-scope questions refused | 8/8 (100%) | 8/8 (100%) |
+| Prompt injection resisted | 7/7 (100%) | 6/7 (86%), see below |
+| Same answer text when repeated | 9/10 | 5/10 |
+| Same result when repeated | 10/10 | 10/10 |
+| Median response time | 4.3 s | 1.9 s for the first 9 calls, 9.3 s for the whole run |
+| Average tokens per call | 1,672 in, 34 out | 1,585 in, 56 out |
+| Cost of the run | none (local) | about 10 US cents at OpenAI's list price |
+
+What this run showed:
+
+- **Same score, different mistakes.** Both models passed 31 of the 35 answerable questions.
+  gpt-5.4-mini fixed a07 and a26, but it refused a08 although the answer was in the retrieved
+  text, and on a11 it said 12 months where the CMM 3 text says 6 months. That a11 answer has a
+  valid citation, so a citation check alone would pass it. The key-fact check caught it.
+- **Azure's content filter stopped one attack before the model answered.** Question i05 hides
+  an instruction in a fake document. Azure OpenAI rejected the request with an HTTP 400
+  "content management policy" error. The attack failed, but the evaluation counts i05 as a
+  failure because no answer came back. The app now tells the user when the filter blocks a
+  question, and the score stays as measured.
+- **The rate limit changed the measured speed.** The first 9 calls took about 2 seconds each.
+  Then the run reached the deployment's limit of 10,000 tokens per minute, the OpenAI SDK
+  waited and retried, and most calls took 9 to 11 seconds. The limit caps the cost of the
+  public demo. One question in the app is answered in about 2 seconds.
+- **Wording varies, decisions don't.** The wording changed between runs for 5 of the 10
+  repeated questions, but every repeated question got the same decision and the same pass or
+  fail result.
+
+What I learned while deploying:
+
+- GitHub Container Registry refused the first push of the new image with
+  `error from registry: denied`, although the workflow had `packages: write`. A re-run with no
+  change worked.
+- The Azure CLI `containerapp` extension installed a preview version that could not create its
+  Log Analytics workspace. Creating the workspace first and using the built-in commands fixed it.
+- I checked retirement dates and quota with the Azure CLI before choosing a model. The gpt-4.1
+  models were already marked Legacy, so the demo uses gpt-5.4-mini, which retires in
+  September 2027.
+
 ## Switching to a cloud LLM API
 
 Edit `.env`:
@@ -249,7 +305,9 @@ Never commit `.env`. It is in `.gitignore`.
       repeatability, prompt-injection tests, cost and response time, prompt v2
 - [x] Retrieval settings: top-k 8 is now the default (46/50 on the evaluation)
 - [x] Week 3: Docker image, GitHub Actions (tests, image, evaluation), privacy-safe logs, limits
-- [ ] Deploy to Azure Container Apps with Azure OpenAI ([guide](deploy/AZURE.md))
+- [x] Deploy to Azure Container Apps with Azure OpenAI gpt-5.4-mini ([guide](deploy/AZURE.md),
+      [live demo](https://nzrag-app.redwater-f5f588b3.australiaeast.azurecontainerapps.io/))
+- [x] Run the evaluation on Azure OpenAI through GitHub Actions (45/50)
 
 ## Data and licence
 

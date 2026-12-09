@@ -3,12 +3,12 @@
 Run:  streamlit run app.py
 """
 import streamlit as st
-from openai import APIConnectionError, NotFoundError, OpenAIError
+from openai import APIConnectionError, BadRequestError, NotFoundError, OpenAIError
 
 from src import config
 from src.limits import DailyLimit
 from src.rag import answer
-from src.scoring import is_refusal
+from src.scoring import is_exact_refusal, is_refusal
 from src.telemetry import log_event
 
 st.set_page_config(page_title="NZ Cyber Security Guidance Assistant", page_icon="🔐")
@@ -84,6 +84,15 @@ if question:
             log_event("error", error="ValueError")
             st.error(f"The app is not set up correctly. {exc}")
             st.stop()
+        except BadRequestError as exc:
+            # Azure OpenAI's content filter rejects some requests, for example prompt attacks.
+            blocked = exc.code == "content_filter"
+            log_event("blocked" if blocked else "error", error=type(exc).__name__)
+            if blocked:
+                st.warning("The model provider's safety filter blocked this question. Please ask it in different words.")
+            else:
+                st.error("The language model is not available right now. Please try again later.")
+            st.stop()
         except OpenAIError as exc:  # for example a wrong API key or a rate limit
             log_event("error", error=type(exc).__name__)
             st.error("The language model is not available right now. Please try again later.")
@@ -107,10 +116,14 @@ if question:
     st.markdown(out["answer"])
     st.caption(f"{out['model']} · {out['seconds']} s")
 
-    st.subheader("Sources")
-    for n, hit in enumerate(out["sources"], start=1):
-        meta = hit["metadata"]
-        page = f", page {meta['page']}" if meta.get("page") else ""
-        with st.expander(f"[{n}] {meta['title']}{page}  (distance {hit['distance']})"):
-            st.write(hit["text"])
-            st.markdown(f"[Open source]({meta['source_url']})")
+    if is_exact_refusal(out["answer"]):
+        # The closest passages did not answer the question, so listing them would only confuse.
+        st.caption("No sources are shown, because none of the passages found answers this question.")
+    else:
+        st.subheader("Sources")
+        for n, hit in enumerate(out["sources"], start=1):
+            meta = hit["metadata"]
+            page = f", page {meta['page']}" if meta.get("page") else ""
+            with st.expander(f"[{n}] {meta['title']}{page}  (distance {hit['distance']})"):
+                st.write(hit["text"])
+                st.markdown(f"[Open source]({meta['source_url']})")
