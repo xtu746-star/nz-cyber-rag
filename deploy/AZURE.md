@@ -228,6 +228,15 @@ az containerapp update --name $APP --resource-group $RG \
   --image ghcr.io/$GITHUB_USER/nz-cyber-rag:$TAG
 ```
 
+The revision name may stay the same (for example `nzrag-app--latest`), so check the image
+instead. The active revision should end with your new tag:
+
+```bash
+az containerapp revision list --name $APP --resource-group $RG \
+  --query "[].{name:name, active:properties.active, state:properties.runningState, image:properties.template.containers[0].image}" \
+  --output table
+```
+
 ## 10. Delete everything
 
 This removes the app, the model and the logs:
